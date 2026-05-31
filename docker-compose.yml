@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: radar-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    networks:
+      - radar-network
+
+  gateway:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: radar-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - REDIS_ADDR=redis:6379
+      - SERVER_PORT=8080
+    depends_on:
+      - redis
+    networks:
+      - radar-network
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+
+networks:
+  radar-network:
+    driver: bridge
